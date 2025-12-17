@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atlas Rentcar</title>
+
+<style>
+body{
+  font-family:Arial,sans-serif;
+  background:#f2f2f2;
+  margin:0;
+  padding:20px
+}
+.container{
+  max-width:420px;
+  margin:auto;
+  background:#fff;
+  padding:20px;
+  border-radius:10px;
+  box-shadow:0 0 10px rgba(0,0,0,.1)
+}
+h1{text-align:center}
+
+label{
+  display:block;
+  margin-top:12px;
+  font-weight:bold
+}
+input,select,textarea,button{
+  width:100%;
+  padding:10px;
+  margin-top:5px;
+  border-radius:5px;
+  border:1px solid #ccc
+}
+textarea{resize:none}
+
+.total{
+  margin-top:15px;
+  font-size:18px;
+  font-weight:bold;
+  text-align:center
+}
+.note{
+  font-size:12px;
+  color:#555;
+  margin-top:8px;
+  text-align:center
+}
+button{
+  background:#2ecc71;
+  color:#fff;
+  font-size:16px;
+  border:none;
+  margin-top:15px
+}
+button:hover{opacity:.9}
+.print{background:#3498db}
+@media print{button{display:none}}
+
+/* RUNNING TEXT */
+.running-text{
+  overflow:hidden;
+  background:#f9f9f9;
+  border:1px dashed #2ecc71;
+  border-radius:6px;
+  margin:10px 0 15px;
+}
+.running-text span{
+  display:inline-block;
+  white-space:nowrap;
+  padding-left:100%;
+  animation: jalan 15s linear infinite;
+  font-size:13px;
+  font-weight:bold;
+  color:#2c3e50;
+}
+@keyframes jalan{
+  0%{transform:translateX(0)}
+  100%{transform:translateX(-100%)}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>Atlas Rentcar</h1>
+
+<div class="running-text">
+  <span>
+    Rental Mobil + Driver • Harga Transparan • 12 Jam Pemakaian • Bayar Mobil Saja • Tol & Parkir Menyusul • CS Siap Membantu
+  </span>
+</div>
+
+<label>Nama Pelanggan</label>
+<input id="nama" placeholder="Nama Anda" required>
+
+<label>Tanggal Sewa</label>
+<input type="date" id="tanggal" required>
+
+<label>Jam Jemput</label>
+<input type="time" id="jam" required>
+
+<label>Pilih Mobil</label>
+<select id="mobil" onchange="hitung()">
+  <option value="225000">Sigra - Rp225.000</option>
+  <option value="270000">Xenia - Rp270.000</option>
+  <option value="300000">Ertiga - Rp300.000</option>
+</select>
+
+<label>Zona Tujuan</label>
+<select id="zona" onchange="hitung()">
+  <option value="60000">Driver Meal, Zona 0 (+60K)</option>
+  <option value="185000">Driver Meal, Zona 1 (+60K +125K)</option>
+  <option value="240000">Driver Meal, Zona 2 (+60K +180K)</option>
+</select>
+
+<label>Bahan Bakar (BBM)</label>
+<select id="bbm" onchange="hitung()">
+  <option value="75000">BBM Zona 0 (+75K)</option>
+  <option value="100000">BBM Zona 1 (+100K)</option>
+  <option value="150000">BBM Zona 2 (+150K)</option>
+</select>
+
+<label>Alamat Penjemputan</label>
+<textarea id="alamat" placeholder="Alamat jemput lengkap" required></textarea>
+
+<label>Catatan Tambahan</label>
+<textarea id="catatan" placeholder="Permintaan khusus (opsional)"></textarea>
+
+<div class="total" id="total">Total Perkiraan: Rp 0</div>
+<div class="total" id="dp">Uang Muka Pemesanan (Hanya Mobil): Rp 0</div>
+
+<div class="note">
+Harga tertera 12 jam, belum termasuk Tol & Parkir. Biaya tambahan dikonfirmasi CS.
+</div>
+
+<button onclick="kirimWA()">Kirim Permintaan Pemesanan</button>
+<button class="print" onclick="window.print()">Cetak / Simpan PDF</button>
+
+</div>
+
+<script>
+let orderId = "AR-"+new Date().toISOString().slice(0,16).replace(/[-T:]/g,"");
+
+function hitung(){
+  let mobil = parseInt(document.getElementById('mobil').value);
+  let zona = parseInt(document.getElementById('zona').value);
+  let bbm  = parseInt(document.getElementById('bbm').value);
+  let total = mobil + zona + bbm;
+
+  document.getElementById('total').innerText =
+    'Total Perkiraan: Rp ' + total.toLocaleString('id-ID');
+
+  document.getElementById('dp').innerText =
+    'Uang Muka Pemesanan (Hanya Mobil): Rp ' + mobil.toLocaleString('id-ID');
+}
+hitung();
+
+function kirimWA(){
+  let msg =
+  `*Atlas Rentcar*
+Order ID: ${orderId}
+
+Nama: ${nama.value}
+Tanggal: ${tanggal.value}
+Jam Jemput: ${jam.value}
+Mobil: ${mobil.options[mobil.selectedIndex].text}
+Zona: ${zona.options[zona.selectedIndex].text}
+BBM: ${bbm.options[bbm.selectedIndex].text}
+Alamat: ${alamat.value}
+Catatan: ${catatan.value}
+
+${total.innerText}`;
+
+  window.open(
+    'https://wa.me/6288216089276?text=' + encodeURIComponent(msg),
+    '_blank'
+  );
+}
+</script>
+
+</body>
+</html>
